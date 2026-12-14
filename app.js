@@ -889,7 +889,7 @@ function profilRender(P, id) {
   const karrier = karrierMunka.length ? `<div class="tbl-wrap"><p class="small muted" style="margin:0 0 6px">A sor elején lévő <b>→ egyéb</b> gombbal helyezhetsz át egy nem fizetett tevékenységet (egyesületi tisztség, igazgatósági tagság stb.) az „Egyesületi és egyéb tevékenység” blokkba, a <b>→ pénzkereső</b> gombbal a másodállás jellegű fizetett munkát (óraadás, megbízás stb.) az „Egyéb pénzkereső tevékenység” blokkba, a <b>→ egyetemi pálya</b> gombbal pedig a tudományos előmenetelt (habilitáció, magántanárság, doktorátus, MTA-tagság) az „Egyetemi és akadémiai pálya” blokkba.</p><table id="kar-tbl"><thead><tr><th></th><th>Időszak</th><th>Foglalkozás</th><th>Munkahely</th><th>Helyszín</th><th>Forrás</th><th>Harmonizált</th><th>Hivatás1</th><th>Hivatás2</th><th>Specifikáció</th><th>Harm. forrás</th><th>Állapot</th><th></th></tr></thead><tbody>${
     karrierMunka.map(k => { const jm = k.javitott_mezok || [], jv = m => jm.includes(m) ? ` <span class="muted small" title="Javított érték; eredetileg: ${esc(k.eredeti?.[m] ?? '—')}">*</span>` : '';
       const evJav = jm.includes('elsoev') || jm.includes('utolsoev');
-      return `<tr class="click" ${k.harm_id ? `data-h="${k.harm_id}"` : `data-kjsor="${k.karrierid}" title="Kattints a besoroláshoz"`}><td style="white-space:nowrap">${tevGomb(k, EGYEB)} ${tevGomb(k, PENZ)}${S.szerkEz ? ` <button class="btn small" data-akad="${k.karrierid}" data-fogl="${esc(k.foglalkozas || '')}" title="Áthelyezés az Egyetemi és akadémiai pálya blokkba (habilitáció, doktorátus, kinevezés, MTA-tagság stb.)">→ egyetemi pálya</button>` : ''}</td><td>${idoszak(k.elsoev, k.utolsoev)}${bizJel(k)}${evJav ? jv(jm.includes('elsoev') ? 'elsoev' : 'utolsoev') : (k.leiras && k.leiras.startsWith('? kód') ? ` <span class="badge b-warn">${esc(k.leiras)}</span>` : '')}</td>
+      return `<tr class="click" ${k.harm_id ? `data-h="${k.harm_id}"` : `data-kjsor="${k.karrierid}" title="Kattints a besoroláshoz"`}><td style="white-space:nowrap">${tevGomb(k, EGYEB)} ${tevGomb(k, PENZ)}${(P.akademiai || []).some(x => x.karrierid === k.karrierid) ? ' <span class="small muted" title="Ez az állomás az egyetemi és akadémiai pályán is szerepel">↔ egyetemi pályán is</span>' : S.szerkEz ? ` <button class="btn small" data-akad="${k.karrierid}" data-fogl="${esc(k.foglalkozas || '')}" title="Áthelyezés az Egyetemi és akadémiai pálya blokkba (habilitáció, doktorátus, kinevezés, MTA-tagság stb.)">→ egyetemi pálya</button>` : ''}</td><td>${idoszak(k.elsoev, k.utolsoev)}${bizJel(k)}${evJav ? jv(jm.includes('elsoev') ? 'elsoev' : 'utolsoev') : (k.leiras && k.leiras.startsWith('? kód') ? ` <span class="badge b-warn">${esc(k.leiras)}</span>` : '')}</td>
       <td>${dash(k.foglalkozas)}${jv('foglalkozas')}</td><td class="small">${dash(k.munkahely)}${jv('munkahely')}</td><td class="small">${dash(k.helyszin)}${jv('helyszin')}</td><td>${forrasBadge(k.forras, k.fazis)}</td>
       ${k.harm_id ? `<td>${harmF(k, 'harmonizalt')}</td><td>${harmF(k, 'hivatas1')}</td><td>${harmF(k, 'hivatas2')}</td><td class="small">${k.hivatas_szemelytol && k.specifikacio ? szemHiv(k.specifikacio) : esc(k.specifikacio || '')}</td>
       <td>${forrasBadge(k.harm_forras || 'ElitData2026', 'ElitData2026')}</td><td>${allapotBadge(k.harm_allapot)}</td>` : `${NEMHARM(1)}<td>${szemHiv(k.hivatas1)}</td><td>${szemHiv(k.hivatas2)}</td><td class="small">${szemHiv(k.specifikacio)}</td><td></td><td></td>`}<td style="white-space:nowrap"><button class="btn small" data-kj="${k.karrierid}">${S.szerkEz ? 'Javítás' : 'Besorolás'}</button></td></tr>`; }).join('')}</tbody></table></div>` : '<p class="muted">Nincs karrieradat.</p>';
@@ -977,7 +977,10 @@ function profilRender(P, id) {
   const akademiai = tabla(P.akademiai, [{ c: 'Esemény', f: s => esc(s.esemeny) + (s.sorszam > 1 ? ` <span class="muted small">(${s.sorszam}.)</span>` : '') }, { c: 'Év', f: evTI },
     { c: 'Intézmény', f: intezmeny }, { c: 'Kar (kód)', k: 'kar_kod' }, { c: 'Tudományterület', k: 'tudomanyterulet' }, { c: 'Szavazás', f: szav },
     { c: 'Részletek', f: akadReszlet, cls: 'small' }, { c: 'Kapcsolódó személyek', k: 'kapcsolt_szemelyek', cls: 'small' }, { c: 'Megjegyzés', k: 'megjegyzes', cls: 'small' },
-    { c: '', f: s => s.karrierid && S.szerkEz ? `<button class="btn small" data-akvissza="${s.karrierid}" title="A karrierállomás visszahelyezése a karrierbe">↩ karrierbe</button>` : null }]);
+    { c: '', f: s => { if (!s.karrierid) return null;
+        const k = (P.karrier || []).find(x => x.karrierid === s.karrierid);
+        if (k && k.tevekenyseg === 'fizetett munka') return '<span class="small muted" title="Ugyanez az állomás a karrierben is szerepel fizetett munkaként">↔ a karrierben is</span>';
+        return S.szerkEz ? `<button class="btn small" data-akvissza="${s.karrierid}" title="A karrierállomás visszahelyezése a karrierbe">↩ karrierbe</button>` : null; } }]);
   const hp = P.hivatas || {};
   const hivBox = elit ? `<div class="hiv-box"><b>Hivatás a teljes pályára:</b> Hivatás1: <b>${esc(hp.hivatas1 || '—')}</b> · Hivatás2: <b>${esc(hp.hivatas2 || '—')}</b> · Specifikáció: <b>${esc(hp.specifikacio || '—')}</b>
       ${S.szerkEz ? ` <button class="btn small" id="hvp-nyit">${hp.hivatas1 || hp.hivatas2 ? 'Módosítás' : 'Beállítás'}</button>
@@ -1740,12 +1743,15 @@ async function szemelyLap(id) {
       const ESEM = ['magántanári habilitáció', 'doktori fokozat', 'nyilvános rendkívüli tanár', 'nyilvános rendes tanár', 'címzetes nyilvános rendkívüli tanár', 'címzetes nyilvános rendes tanár',
         'dékán', 'rektor', 'MTA levelező tag', 'MTA rendes tag', 'MTA tiszteleti tag', 'kandidátus', 'tudományok doktora', 'egyéb akadémiai esemény'];
       const regi = td.innerHTML;
-      td.innerHTML = `<select class="akad-sel">${ESEM.map(x => `<option ${x === alap ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select> <button class="btn small primary akad-ok">OK</button> <button class="btn small akad-megse">Mégse</button>`;
+      const MASOL = ['nyilvános rendes tanár'];   // fizetett munka is: a karrierben is megmarad
+      td.innerHTML = `<select class="akad-sel">${ESEM.map(x => `<option ${x === alap ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select> <label class="small" title="Bejelölve a sor a karrierben is megmarad fizetett munkaként (másolás); kikapcsolva áthelyezés"><input type="checkbox" class="akad-masol" ${MASOL.includes(alap) ? 'checked' : ''}> a karrierben is marad</label> <button class="btn small primary akad-ok">OK</button> <button class="btn small akad-megse">Mégse</button>`;
+      td.querySelector('.akad-sel').addEventListener('change', ev2 => { td.querySelector('.akad-masol').checked = MASOL.includes(ev2.target.value); });
+      td.querySelector('.akad-masol').addEventListener('click', ev2 => ev2.stopPropagation());
       td.querySelector('.akad-megse').addEventListener('click', ev2 => { ev2.stopPropagation(); szemelyLap(id).then(() => $('#sz-karrier')?.scrollIntoView()); });
       td.querySelector('.akad-sel').addEventListener('click', ev2 => ev2.stopPropagation());
       td.querySelector('.akad-ok').addEventListener('click', async ev2 => {
         ev2.stopPropagation();
-        try { await q(sb.rpc('karrier_akademiaba', { p_karrierid: Number(b.dataset.akad), p_esemeny: td.querySelector('.akad-sel').value, p_megjegyzes: null }));
+        try { await q(sb.rpc(td.querySelector('.akad-masol').checked ? 'karrier_akademiaba_masol' : 'karrier_akademiaba', { p_karrierid: Number(b.dataset.akad), p_esemeny: td.querySelector('.akad-sel').value, p_megjegyzes: null }));
           await szemelyLap(id); $('#sz-akademiai')?.scrollIntoView();
         } catch (err) { alert('Hiba: ' + hibaSzoveg(err)); td.innerHTML = regi; }
       });
