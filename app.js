@@ -1736,8 +1736,8 @@ async function szemelyLap(id) {
     });
     app.querySelectorAll('[data-akad]').forEach(b => b.addEventListener('click', e => {
       e.stopPropagation(); const td = b.closest('td'), f = (b.dataset.fogl || '').toUpperCase();
-      const alap = /HABIL|MAGÁNTAN/.test(f) ? 'magántanári habilitáció' : /DOKTOR/.test(f) ? 'doktori fokozat' : /KANDID/.test(f) ? 'kandidátus' : /DÉKÁN/.test(f) ? 'dékán' : /REKTOR/.test(f) ? 'rektor' : /RK\.? ?T|RENDKÍVÜLI TANÁR/.test(f) ? 'nyilvános rendkívüli tanár' : false && /NY\.? ?R\.? ?T|NYRT|RENDES TANÁR/.test(f) ? 'nyilvános rendes tanár' : 'magántanári habilitáció';
-      const ESEM = ['magántanári habilitáció', 'doktori fokozat', 'nyilvános rendkívüli tanár', 'címzetes nyilvános rendkívüli tanár', 'címzetes nyilvános rendes tanár',
+      const alap = /HABIL|MAGÁNTAN/.test(f) ? 'magántanári habilitáció' : /DOKTOR/.test(f) ? 'doktori fokozat' : /KANDID/.test(f) ? 'kandidátus' : /DÉKÁN/.test(f) ? 'dékán' : /REKTOR/.test(f) ? 'rektor' : /RK\.? ?T|RENDKÍVÜLI TANÁR/.test(f) ? 'nyilvános rendkívüli tanár' : /NY\.? ?R\.? ?T|NYRT|RENDES TANÁR/.test(f) ? 'nyilvános rendes tanár' : 'magántanári habilitáció';
+      const ESEM = ['magántanári habilitáció', 'doktori fokozat', 'nyilvános rendkívüli tanár', 'nyilvános rendes tanár', 'címzetes nyilvános rendkívüli tanár', 'címzetes nyilvános rendes tanár',
         'dékán', 'rektor', 'MTA levelező tag', 'MTA rendes tag', 'MTA tiszteleti tag', 'kandidátus', 'tudományok doktora', 'egyéb akadémiai esemény'];
       const regi = td.innerHTML;
       td.innerHTML = `<select class="akad-sel">${ESEM.map(x => `<option ${x === alap ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select> <button class="btn small primary akad-ok">OK</button> <button class="btn small akad-megse">Mégse</button>`;
